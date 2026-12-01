@@ -1,66 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
-
 	<head>
 		<meta charset="UTF-8">
-		<title>WarpTalk Skeleton</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>WarpTalk — Vue 3 & Bootstrap</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Space+Mono&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
 		<link rel="stylesheet" href="style.css">
-		<script src="https://warp.cs.au.dk/libs/warptalk.js" type="application/javascript"></script>
 	</head>
-
 	<body>
-
-		<div class="app-container">
-			<div class="sidebar">
-				<div class="rooms-section">
-					<h2>Rooms</h2>
-					<button class="login-out-btn">login</button>
-					<ul class="room-list"></ul>
-				</div>
-				<div class="dms-section">
-					<h2>Direct Messages</h2>
-				</div>
-                <h2 id="username">Logged in as: Guest</h2>
-			</div>
-
-			<div class="slot" id="slot-1">
-				<div class="slot-main">
-
-					<div class="slot-header"><div class="slot-header-inner">Room 1 Header / Details</div></div>
-					<div class="slot-messages">Chat Messages Area</div>
-					<div class="slot-input-area">
-						<span class="slot-input-label">Message Input Bar</span>
-						<input type="text" class="slot1-input">
-						<button id="slot1-submit" class="submit-btn">send</button>
+		<div id="app" class="container-fluid vh-100 d-flex gap-2 p-2 overflow-hidden">
+			<!-- Left Sidebar -->
+			<aside class="wt-sidebar d-flex flex-column gap-2 h-100">
+				<section class="wt-panel p-2 flex-grow-1 d-flex flex-column overflow-hidden">
+					<h2 class="wt-sub-header py-1 mb-2 text-center">Rooms</h2>
+					<div class="text-center mb-2">
+						<button type="button" class="btn btn-sm wt-btn px-3" @click="toggleAuth">
+							{{ user.registered ? 'Logout' : 'Login' }}
+						</button>
 					</div>
-					<div class="slot-media-links">Media & Links View</div>
-				</div>
-				<div class="slot-participants">
-					<h3>Participants</h3>
-					<ul class="participant-list"></ul>
-				</div>
-			</div>
+					<ul class="list-group list-group-flush overflow-auto flex-grow-1">
+						<li v-for="room in rooms"
+						    :key="room.name"
+						    draggable="true"
+						    @dragstart="onDragStart($event, room.name)"
+						    :title="room.description || room.name"
+						    class="list-group-item wt-room-item d-flex justify-content-between align-items-center px-2 py-1"
+						>
+							<span class="text-truncate">{{ room.name }}</span>
+							<span v-if="getSlotBadge(room.name)" class="badge rounded-pill wt-badge">
+								{{ getSlotBadge(room.name) }}
+							</span>
+						</li>
+					</ul>
+				</section>
 
-			<div class="slot" id="slot-2">
-				<div class="slot-main">
-					<div class="slot-header"><div class="slot-header-inner">Room 2 Header / Details</div></div>
-					<div class="slot-messages">Chat Messages Area</div>
-					<div class="slot-input-area">
-						<span class="slot-input-label">Message Input Bar</span>
-						<input type="text" class="slot2-input">
-						<button id="slot2-submit" class="submit-btn">send</button>
-					</div>
-					<div class="slot-media-links">Media & Links View</div>
+				<section class="wt-panel p-2 flex-grow-1 overflow-auto">
+					<h2 class="wt-sub-header py-1 mb-2 text-center">Direct Messages</h2>
+					<p class="small text-center opacity-75 mb-0">No active DMs</p>
+				</section>
+
+				<div class="wt-sub-header p-2 text-center text-truncate">
+					Logged in as: {{ user.name }} {{ user.registered ? '' : '(unregistered)' }}
 				</div>
-				<div class="slot-participants">
-					<h3>Participants</h3>
-					<ul class="participant-list"></ul>
-				</div>
-			</div>
-			<script src="chat.js"></script>
+			</aside>
+
+			<!-- Dual Chat Windows -->
+			<chat-slot v-for="slotId in [1, 2]"
+			           :key="slotId"
+			           :slot-id="slotId"
+			           :room-name="slots[slotId]"
+			           :room-state="slots[slotId] ? roomData[slots[slotId]] : null"
+			           @drop-room="assignRoomToSlot"
+			           @send-message="sendMessage"
+			></chat-slot>
 		</div>
+
+		<!-- Load WarpTalk first, then Vue 3, then your application logic -->
+		<script src="https://warp.cs.au.dk/libs/warptalk.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+		<script src="app.js"></script>
 	</body>
 </html>
